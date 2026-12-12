@@ -18,6 +18,8 @@ import logging
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 # ---------------------------------------------------------------------
@@ -48,7 +50,56 @@ app = FastAPI(
         "La probabilidad es una estimación del modelo, no una certeza ni un diagnóstico técnico."
     ),
     version="1.0.0",
+    docs_url=None,  # /docs se define abajo con un estilo propio en tonos azules
 )
+
+
+# ---------------------------------------------------------------------
+# Documentación interactiva (Swagger UI) con estilo personalizado
+# ---------------------------------------------------------------------
+
+CUSTOM_DOCS_CSS = """
+<style>
+  body { background: #eef3f9; }
+  .swagger-ui { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #0b2545; }
+  .swagger-ui .information-container.wrapper {
+    background: linear-gradient(135deg, #0b2545 0%, #13315c 60%, #1d4e89 100%);
+    max-width: 100%; padding: 32px 10%; margin: 0;
+  }
+  .swagger-ui .info { margin: 0; }
+  .swagger-ui .info .title, .swagger-ui .info .title small pre,
+  .swagger-ui .info p, .swagger-ui .info li, .swagger-ui .info a { color: #ffffff; }
+  .swagger-ui .info .title small { background: #8da9c4; }
+  .swagger-ui .info .title small.version-stamp { background: #2a6fdb; }
+  .swagger-ui .scheme-container { background: #ffffff; box-shadow: 0 2px 6px rgba(11, 37, 69, 0.12); }
+  .swagger-ui .wrapper { max-width: 1200px; }
+  .swagger-ui .opblock-tag { color: #13315c; border-bottom: 2px solid #8da9c4; }
+  .swagger-ui .opblock { border-radius: 6px; box-shadow: 0 1px 4px rgba(11, 37, 69, 0.10); }
+  .swagger-ui .opblock.opblock-get { background: #e8f0fb; border-color: #2a6fdb; }
+  .swagger-ui .opblock.opblock-get .opblock-summary-method { background: #2a6fdb; }
+  .swagger-ui .opblock.opblock-get .opblock-summary { border-color: #2a6fdb; }
+  .swagger-ui .opblock.opblock-post { background: #e3eaf5; border-color: #13315c; }
+  .swagger-ui .opblock.opblock-post .opblock-summary-method { background: #13315c; }
+  .swagger-ui .opblock.opblock-post .opblock-summary { border-color: #13315c; }
+  .swagger-ui .opblock .opblock-summary-path, .swagger-ui .opblock .opblock-summary-description { color: #0b2545; }
+  .swagger-ui .btn.execute { background: #1d4e89; border-color: #1d4e89; color: #ffffff; }
+  .swagger-ui .btn.try-out__btn { border-color: #1d4e89; color: #1d4e89; }
+  .swagger-ui .btn.cancel { border-color: #8da9c4; color: #13315c; }
+  .swagger-ui section.models { background: #ffffff; border-color: #8da9c4; }
+  .swagger-ui section.models h4, .swagger-ui .model-title { color: #13315c; }
+  .swagger-ui .response-col_status { color: #1d4e89; font-weight: 600; }
+</style>
+"""
+
+
+@app.get("/docs", include_in_schema=False)
+def custom_docs() -> HTMLResponse:
+    html = get_swagger_ui_html(
+        openapi_url=app.openapi_url,
+        title=f"{app.title} - Documentación",
+        swagger_ui_parameters={"syntaxHighlight.theme": "nord"},
+    ).body.decode("utf-8")
+    return HTMLResponse(html.replace("</head>", CUSTOM_DOCS_CSS + "</head>", 1))
 
 
 # ---------------------------------------------------------------------
