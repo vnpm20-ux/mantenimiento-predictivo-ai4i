@@ -4,9 +4,11 @@ Proyecto integrador del Módulo VII (Machine Learning Engineering y MLOps con Do
 
 La metodología sigue la del curso: Pipeline con `ColumnTransformer`, validación cruzada estratificada de 5 folds, evaluación final en un conjunto de prueba reservado y un artefacto `.pkl` con el Pipeline y sus metadatos, igual que en el proyecto `mlops_project` de churn.
 
-**URL pública (Render):** `https://TU-SERVICIO.onrender.com` ← reemplazar tras el despliegue
-- Documentación interactiva: `https://TU-SERVICIO.onrender.com/docs`
-- Estado: `https://TU-SERVICIO.onrender.com/health`
+**URL pública (Render):** https://mantenimiento-predictivo-ai4i.onrender.com
+
+> En el plan gratuito de Render el servicio se duerme tras un rato sin uso; la primera petición puede tardar cerca de un minuto en responder.
+- Documentación interactiva: `https://mantenimiento-predictivo-ai4i.onrender.com/docs`
+- Estado: `https://mantenimiento-predictivo-ai4i.onrender.com/health`
 
 ---
 
@@ -240,7 +242,7 @@ Abrir http://localhost:8000/docs. El contenedor usa `python:3.11-slim`, instala 
 2. Branch `main`. Render detecta el `Dockerfile` en la raíz y usa el runtime **Docker**.
 3. No hace falta configurar el puerto: Render define `PORT` (10000) y el contenedor lo usa.
 4. Desplegar, revisar los logs y probar `/health`, `/docs` y `/predict` desde la URL pública.
-5. Copiar la URL pública al inicio de este README.
+5. URL pública: https://mantenimiento-predictivo-ai4i.onrender.com (probados `/health`, `/docs`, `/model-info` y `/predict`).
 
 ## 10. Lista de verificación
 
@@ -251,4 +253,4 @@ Abrir http://localhost:8000/docs. El contenedor usa `python:3.11-slim`, instala 
 - [x] La API valida entradas y devuelve JSON claro.
 - [x] GitHub no contiene secretos ni entorno virtual.
 - [x] Docker usa 0.0.0.0 y PORT.
-- [ ] Render está desplegado y probé sus endpoints.
+- [x] Render está desplegado y probé sus endpoints.
