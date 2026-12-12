@@ -1,0 +1,104 @@
+============================================================
+1. EXPLORACIÓN DEL DATASET
+============================================================
+Dimensiones: (10000, 14)
+
+Tipos de datos:
+UDI                          int64
+Product ID                  object
+Type                        object
+Air temperature [K]        float64
+Process temperature [K]    float64
+Rotational speed [rpm]       int64
+Torque [Nm]                float64
+Tool wear [min]              int64
+Machine failure              int64
+TWF                          int64
+HDF                          int64
+PWF                          int64
+OSF                          int64
+RNF                          int64
+
+Valores nulos totales: 0
+Filas duplicadas: 0
+
+Distribución de Machine failure:
+  0:  9661 (96.61%)
+  1:   339 (3.39%)
+
+Distribución de Type:
+Type
+L    6000
+M    2997
+H    1003
+
+Resumen de variables numéricas:
+       Air temperature [K]  Process temperature [K]  Rotational speed [rpm]  Torque [Nm]  Tool wear [min]
+count              10000.0                 10000.00                10000.00     10000.00         10000.00
+mean                 300.0                   310.01                 1538.78        39.99           107.95
+std                    2.0                     1.48                  179.28         9.97            63.65
+min                  295.3                   305.70                 1168.00         3.80             0.00
+25%                  298.3                   308.80                 1423.00        33.20            53.00
+50%                  300.1                   310.10                 1503.00        40.10           108.00
+75%                  301.5                   311.10                 1612.00        46.80           162.00
+max                  304.5                   313.80                 2886.00        76.60           253.00
+
+Entrenamiento: (8000, 6) | Prueba: (2000, 6)
+Proporción de fallas en train: 0.034 | en test: 0.034
+
+============================================================
+2. VALIDACIÓN CRUZADA (5 folds, umbral 0.5)
+============================================================
+        accuracy  precision  recall      f1  roc_auc
+Fold 1    0.9825     0.8421  0.5926  0.6957   0.9864
+Fold 2    0.9806     0.8966  0.4815  0.6265   0.9763
+Fold 3    0.9788     0.7632  0.5370  0.6304   0.9565
+Fold 4    0.9781     0.7568  0.5185  0.6154   0.9816
+Fold 5    0.9756     0.7222  0.4727  0.5714   0.9527
+
+Promedio y desviación estándar:
+           Promedio  Desv. estándar
+accuracy     0.9791          0.0026
+precision    0.7962          0.0712
+recall       0.5205          0.0482
+f1           0.6279          0.0446
+roc_auc      0.9707          0.0152
+
+Umbral elegido por F2 en validación cruzada: 0.26
+
+============================================================
+3. EVALUACIÓN EN PRUEBA (umbral 0.50)
+============================================================
+        Pred 0  Pred 1
+Real 0    1922      10
+Real 1      29      39
+              precision    recall  f1-score   support
+
+    No falla     0.9851    0.9948    0.9900      1932
+       Falla     0.7959    0.5735    0.6667        68
+
+    accuracy                         0.9805      2000
+   macro avg     0.8905    0.7842    0.8283      2000
+weighted avg     0.9787    0.9805    0.9790      2000
+
+
+============================================================
+3. EVALUACIÓN EN PRUEBA (umbral ajustado 0.26)
+============================================================
+        Pred 0  Pred 1
+Real 0    1884      48
+Real 1      13      55
+              precision    recall  f1-score   support
+
+    No falla     0.9931    0.9752    0.9841      1932
+       Falla     0.5340    0.8088    0.6433        68
+
+    accuracy                         0.9695      2000
+   macro avg     0.7636    0.8920    0.8137      2000
+weighted avg     0.9775    0.9695    0.9725      2000
+
+ROC AUC: 0.9694
+Fallas no detectadas con el umbral final: 13 de 68
+
+Artefacto guardado en: models/modelo_falla.pkl
+Métricas guardadas en: models/metrics.json

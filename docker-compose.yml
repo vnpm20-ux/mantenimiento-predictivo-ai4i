@@ -1,0 +1,9 @@
+services:
+  mantenimiento-api:
+    build: .
+    container_name: mantenimiento_api
+    ports:
+      - "8000:10000"
+    environment:
+      - PORT=10000
+    restart: unless-stopped

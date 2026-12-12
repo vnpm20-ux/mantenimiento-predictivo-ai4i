@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+data/
+notebooks/
+.ipynb_checkpoints/
+.env
+*.log
+.vscode/
+.idea/
