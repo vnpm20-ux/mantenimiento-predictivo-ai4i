@@ -58,47 +58,59 @@ El entrenamiento está en `src/train.py` y explicado paso a paso, con gráficos,
 
 1. Carga el CSV con pandas y revisa dimensiones, tipos, nulos, duplicados y balance de clases.
 2. Separa X e y y usa `train_test_split(test_size=0.20, random_state=42, stratify=y)`.
-3. Construye un `Pipeline`:
+3. Construye un `Pipeline` con el mismo preprocesamiento para todos los modelos:
    - Numéricas: `SimpleImputer(strategy="median")` + `StandardScaler`.
    - `Type`: `SimpleImputer(strategy="most_frequent")` + `OneHotEncoder(handle_unknown="ignore")`.
-   - Clasificador: `RandomForestClassifier(n_estimators=200, min_samples_leaf=2, class_weight="balanced", random_state=42)`.
-4. Evalúa con **validación cruzada estratificada de 5 folds** solo dentro de `X_train`.
-5. Elige el **umbral de decisión** con predicciones fuera de fold de esa misma validación cruzada, maximizando **F2** (pesa el recall el doble que la precisión). El conjunto de prueba no participa.
-6. Entrena el Pipeline final con todo `X_train` y lo evalúa una sola vez en `X_test`.
-7. Exporta con joblib el artefacto `models/modelo_falla.pkl`, un diccionario con `model` (Pipeline completo), `features`, `target`, `positive_class`, `threshold` y `sklearn_version`.
+4. **Compara cuatro algoritmos** con **validación cruzada estratificada de 5 folds** solo dentro de `X_train`, todos con `class_weight="balanced"`: regresión logística, árbol de decisión, Random Forest y Gradient Boosting (`HistGradientBoostingClassifier`).
+5. Para cada uno elige el **umbral de decisión** con predicciones fuera de fold de esa misma validación cruzada, maximizando **F2** (pesa el recall el doble que la precisión), y se queda con el modelo de **mayor F2**. El conjunto de prueba no participa en ninguna de estas decisiones.
+6. Entrena el Pipeline ganador con todo `X_train` y lo evalúa una sola vez en `X_test`.
+7. Exporta con joblib el artefacto `models/modelo_falla.pkl`, un diccionario con `model` (Pipeline completo), `features`, `target`, `positive_class`, `threshold`, `model_name` y `sklearn_version`.
 
 La API carga ese artefacto una sola vez al arrancar; no reentrena en cada petición.
 
-### Validación cruzada (5 folds, umbral 0,5)
+### Comparación de algoritmos (validación cruzada de 5 folds, solo train)
+
+| Algoritmo | F1 (umbral 0,5) | ROC AUC | PR AUC | Umbral F2 | **F2** | Recall | Precision |
+|---|---|---|---|---|---|---|---|
+| **Gradient Boosting (elegido)** | 0,7161 | 0,9696 | 0,7926 | 0,40 | **0,7609** | 0,8007 | 0,6345 |
+| Random Forest | 0,6279 | 0,9707 | 0,7382 | 0,26 | 0,7431 | 0,8155 | 0,5484 |
+| Árbol de decisión | 0,6086 | 0,8736 | 0,6282 | 0,79 | 0,6941 | 0,7601 | 0,5150 |
+| Regresión logística | 0,2346 | 0,8965 | 0,4409 | 0,79 | 0,4988 | 0,5904 | 0,3077 |
+
+Recall y precision están medidos con el umbral F2 de cada modelo. Gradient Boosting y Random Forest detectan casi las mismas fallas, pero Gradient Boosting da bastantes menos falsas alarmas (más precision y mayor PR AUC). La regresión logística queda muy por debajo porque la relación entre las variables y la falla no es lineal (por ejemplo, la falla por potencia aparece tanto con potencia muy baja como muy alta).
+
+### Validación cruzada del modelo elegido (5 folds, umbral 0,5)
 
 | Métrica | Promedio | Desv. estándar |
 |---|---|---|
-| Accuracy | 0,9791 | 0,0026 |
-| Precision | 0,7962 | 0,0712 |
-| Recall | 0,5205 | 0,0482 |
-| F1 | 0,6279 | 0,0446 |
-| ROC AUC | 0,9707 | 0,0152 |
+| Accuracy | 0,9794 | 0,0038 |
+| Precision | 0,6723 | 0,0505 |
+| Recall | 0,7677 | 0,0614 |
+| F1 | 0,7161 | 0,0494 |
+| ROC AUC | 0,9696 | 0,0148 |
 
-Umbral elegido por F2: **0,26**.
+Umbral elegido por F2: **0,40**.
 
 ### Conjunto de prueba (2.000 filas, 68 fallas)
 
-| Métrica (clase falla) | Umbral 0,5 | **Umbral final 0,26** |
+| Métrica (clase falla) | Umbral 0,5 | **Umbral final 0,40** |
 |---|---|---|
-| Accuracy | 0,9805 | 0,9695 |
-| Precision | 0,7959 | 0,5340 |
-| **Recall** | 0,5735 | **0,8088** |
-| F1 | 0,6667 | 0,6433 |
-| ROC AUC | 0,9694 | 0,9694 |
-| Fallas no detectadas (FN) | 29 de 68 | **13 de 68** |
-| Falsas alarmas (FP) | 10 | 48 |
+| Accuracy | 0,9790 | 0,9760 |
+| Precision | 0,6625 | 0,6111 |
+| **Recall** | 0,7794 | **0,8088** |
+| F1 | 0,7162 | 0,6962 |
+| ROC AUC | 0,9691 | 0,9691 |
+| Fallas no detectadas (FN) | 15 de 68 | **13 de 68** |
+| Falsas alarmas (FP) | 27 | 35 |
 
 Matriz de confusión del modelo final (filas = real, columnas = predicho):
 
 |  | Pred 0 | Pred 1 |
 |---|---|---|
-| **Real 0** | 1.884 | 48 |
+| **Real 0** | 1.897 | 35 |
 | **Real 1** | 13 | 55 |
+
+Como referencia, el Random Forest con su umbral (0,26) detectaba en prueba las mismas 55 fallas, pero con 48 falsas alarmas en lugar de 35.
 
 La salida completa está en `models/salida_entrenamiento.txt` y las métricas en `models/metrics.json`.
 
@@ -106,7 +118,9 @@ La salida completa está en `models/salida_entrenamiento.txt` y las métricas en
 
 **Por qué no basta la accuracy.** Un modelo que siempre responda "no falla" tendría 96,6 % de accuracy y no detectaría ninguna falla. Por eso se reportan precision, recall, F1 y la matriz de confusión para la clase falla.
 
-**El costo de no detectar una falla.** Un falso negativo es una máquina que se avería sin aviso: paro de línea no planificado, producción perdida, piezas dañadas, reparaciones de emergencia y posibles riesgos para las personas. Un falso positivo cuesta una inspección que resultó innecesaria. Como el primer error es mucho más caro, se eligió un umbral que prioriza el **recall**: las fallas no detectadas bajan de 29 a 13, a cambio de pasar de 10 a 48 falsas alarmas. El ROC AUC no cambia (0,969) porque solo se mueve el punto de corte, no la capacidad del modelo de ordenar los casos. El umbral se eligió dentro de la validación cruzada, sin mirar el conjunto de prueba.
+**El costo de no detectar una falla.** Un falso negativo es una máquina que se avería sin aviso: paro de línea no planificado, producción perdida, piezas dañadas, reparaciones de emergencia y posibles riesgos para las personas. Un falso positivo cuesta una inspección que resultó innecesaria. Como el primer error es mucho más caro, se eligió un umbral que prioriza el **recall**: las fallas no detectadas bajan de 15 a 13, a cambio de pasar de 27 a 35 falsas alarmas. El ROC AUC no cambia (0,969) porque solo se mueve el punto de corte, no la capacidad del modelo de ordenar los casos. El umbral y el algoritmo se eligieron dentro de la validación cruzada, sin mirar el conjunto de prueba.
+
+**Por qué Gradient Boosting.** Se probaron varios algoritmos con el mismo preprocesamiento y la misma validación cruzada, como se recomendó en clase. Gradient Boosting obtuvo el mayor F2: con un recall parecido al de Random Forest, genera menos inspecciones innecesarias. Su desviación entre folds es similar a la de Random Forest, así que no es un resultado de un solo fold afortunado.
 
 **Sobre las variables.** El modelo usa solo mediciones disponibles antes de saber si hubo falla. Torque, velocidad de rotación, desgaste de la herramienta y temperaturas son las señales más relacionadas con los modos de falla del dataset (sobreesfuerzo, potencia, disipación de calor y desgaste). Los modos de falla se excluyeron porque harían que el modelo pareciera casi perfecto sin aprender nada útil.
 
@@ -198,9 +212,9 @@ Respuesta:
 {
   "prediction": 1,
   "result": "Falla",
-  "failure_probability": 0.8428,
-  "threshold": 0.26,
-  "model_version": "1.0.0",
+  "failure_probability": 0.9985,
+  "threshold": 0.4,
+  "model_version": "1.1.0",
   "warning": "Estimación de un modelo entrenado con datos sintéticos; no reemplaza la inspección técnica."
 }
 ```

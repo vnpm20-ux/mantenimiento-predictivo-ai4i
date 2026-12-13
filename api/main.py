@@ -49,7 +49,7 @@ app = FastAPI(
         "Modelo entrenado con el dataset sintético AI4I 2020 (UCI). "
         "La probabilidad es una estimación del modelo, no una certeza ni un diagnóstico técnico."
     ),
-    version="1.0.0",
+    version="1.1.0",
     docs_url=None,  # /docs se define abajo con un estilo propio en tonos azules
 )
 
@@ -177,12 +177,12 @@ def model_info():
         "positive_class": artifact["positive_class"],
         "features": FEATURES,
         "excluded_columns": ["UDI", "Product ID", "TWF", "HDF", "PWF", "OSF", "RNF"],
+        "model_name": artifact.get("model_name", type(classifier).__name__),
         "estimator": type(classifier).__name__,
-        "params": {
-            "n_estimators": classifier.n_estimators,
-            "min_samples_leaf": classifier.min_samples_leaf,
-            "class_weight": classifier.class_weight,
-        },
+        "params": {k: v for k, v in classifier.get_params().items()
+                   if k in ("n_estimators", "max_iter", "learning_rate", "min_samples_leaf",
+                            "class_weight", "random_state")},
+        "selection_criterion": "Mayor F2 en validación cruzada de 5 folds entre 4 algoritmos",
         "threshold": THRESHOLD,
         "threshold_criterion": "Maximiza F2 (prioriza recall) con validación cruzada en entrenamiento",
         "training_sklearn_version": artifact["sklearn_version"],
@@ -205,7 +205,7 @@ def predict(machine: MachineInput):
             result="Falla" if prediction == 1 else "No falla",
             failure_probability=round(probability, 4),
             threshold=THRESHOLD,
-            model_version="1.0.0",
+            model_version="1.1.0",
             warning="Estimación de un modelo entrenado con datos sintéticos; no reemplaza la inspección técnica.",
         )
     except Exception as exc:

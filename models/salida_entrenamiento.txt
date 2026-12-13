@@ -45,59 +45,90 @@ max                  304.5                   313.80                 2886.00     
 
 Entrenamiento: (8000, 6) | Prueba: (2000, 6)
 Proporción de fallas en train: 0.034 | en test: 0.034
+/tmp/venv611/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:451: OptimizeWarning: Unknown solver options: iprint
+  opt_res = optimize.minimize(
+/tmp/venv611/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:451: OptimizeWarning: Unknown solver options: iprint
+  opt_res = optimize.minimize(
+/tmp/venv611/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:451: OptimizeWarning: Unknown solver options: iprint
+  opt_res = optimize.minimize(
+/tmp/venv611/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:451: OptimizeWarning: Unknown solver options: iprint
+  opt_res = optimize.minimize(
+/tmp/venv611/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:451: OptimizeWarning: Unknown solver options: iprint
+  opt_res = optimize.minimize(
+/tmp/venv611/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:451: OptimizeWarning: Unknown solver options: iprint
+  opt_res = optimize.minimize(
+/tmp/venv611/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:451: OptimizeWarning: Unknown solver options: iprint
+  opt_res = optimize.minimize(
+/tmp/venv611/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:451: OptimizeWarning: Unknown solver options: iprint
+  opt_res = optimize.minimize(
+/tmp/venv611/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:451: OptimizeWarning: Unknown solver options: iprint
+  opt_res = optimize.minimize(
+/tmp/venv611/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:451: OptimizeWarning: Unknown solver options: iprint
+  opt_res = optimize.minimize(
 
 ============================================================
-2. VALIDACIÓN CRUZADA (5 folds, umbral 0.5)
+2. COMPARACIÓN DE ALGORITMOS (validación cruzada de 5 folds, solo train)
+============================================================
+                     f1_0.5  f1_0.5_std  roc_auc  pr_auc  umbral_f2      f2  recall_umbral  precision_umbral
+Gradient Boosting    0.7161      0.0442   0.9696  0.7926       0.40  0.7609         0.8007            0.6345
+Random Forest        0.6279      0.0399   0.9707  0.7382       0.26  0.7431         0.8155            0.5484
+Árbol de decisión    0.6086      0.0353   0.8736  0.6282       0.79  0.6941         0.7601            0.5150
+Regresión logística  0.2346      0.0100   0.8965  0.4409       0.79  0.4988         0.5904            0.3077
+
+Modelo elegido (mayor F2 en validación cruzada): Gradient Boosting
+
+============================================================
+3. VALIDACIÓN CRUZADA DEL MODELO ELEGIDO: Gradient Boosting (5 folds, umbral 0.5)
 ============================================================
         accuracy  precision  recall      f1  roc_auc
-Fold 1    0.9825     0.8421  0.5926  0.6957   0.9864
-Fold 2    0.9806     0.8966  0.4815  0.6265   0.9763
-Fold 3    0.9788     0.7632  0.5370  0.6304   0.9565
-Fold 4    0.9781     0.7568  0.5185  0.6154   0.9816
-Fold 5    0.9756     0.7222  0.4727  0.5714   0.9527
+Fold 1    0.9838     0.7121  0.8704  0.7833   0.9899
+Fold 2    0.9825     0.7241  0.7778  0.7500   0.9673
+Fold 3    0.9750     0.6061  0.7407  0.6667   0.9537
+Fold 4    0.9794     0.6842  0.7222  0.7027   0.9787
+Fold 5    0.9762     0.6349  0.7273  0.6780   0.9583
 
 Promedio y desviación estándar:
            Promedio  Desv. estándar
-accuracy     0.9791          0.0026
-precision    0.7962          0.0712
-recall       0.5205          0.0482
-f1           0.6279          0.0446
-roc_auc      0.9707          0.0152
+accuracy     0.9794          0.0038
+precision    0.6723          0.0505
+recall       0.7677          0.0614
+f1           0.7161          0.0494
+roc_auc      0.9696          0.0148
 
-Umbral elegido por F2 en validación cruzada: 0.26
+Umbral elegido por F2 en validación cruzada: 0.40
 
 ============================================================
-3. EVALUACIÓN EN PRUEBA (umbral 0.50)
+4. EVALUACIÓN EN PRUEBA (umbral 0.50)
 ============================================================
         Pred 0  Pred 1
-Real 0    1922      10
-Real 1      29      39
+Real 0    1905      27
+Real 1      15      53
               precision    recall  f1-score   support
 
-    No falla     0.9851    0.9948    0.9900      1932
-       Falla     0.7959    0.5735    0.6667        68
+    No falla     0.9922    0.9860    0.9891      1932
+       Falla     0.6625    0.7794    0.7162        68
 
-    accuracy                         0.9805      2000
-   macro avg     0.8905    0.7842    0.8283      2000
-weighted avg     0.9787    0.9805    0.9790      2000
+    accuracy                         0.9790      2000
+   macro avg     0.8273    0.8827    0.8527      2000
+weighted avg     0.9810    0.9790    0.9798      2000
 
 
 ============================================================
-3. EVALUACIÓN EN PRUEBA (umbral ajustado 0.26)
+4. EVALUACIÓN EN PRUEBA (umbral ajustado 0.40)
 ============================================================
         Pred 0  Pred 1
-Real 0    1884      48
+Real 0    1897      35
 Real 1      13      55
               precision    recall  f1-score   support
 
-    No falla     0.9931    0.9752    0.9841      1932
-       Falla     0.5340    0.8088    0.6433        68
+    No falla     0.9932    0.9819    0.9875      1932
+       Falla     0.6111    0.8088    0.6962        68
 
-    accuracy                         0.9695      2000
-   macro avg     0.7636    0.8920    0.8137      2000
-weighted avg     0.9775    0.9695    0.9725      2000
+    accuracy                         0.9760      2000
+   macro avg     0.8022    0.8954    0.8419      2000
+weighted avg     0.9802    0.9760    0.9776      2000
 
-ROC AUC: 0.9694
+ROC AUC: 0.9691
 Fallas no detectadas con el umbral final: 13 de 68
 
 Artefacto guardado en: models/modelo_falla.pkl

@@ -1,20 +1,20 @@
 {
-  "_nota": "Entradas INVENTADAS como ejemplos de prueba, salvo 'normal_fila_1', que copia la fila UDI=1 del dataset. Resultados obtenidos con el modelo entregado (umbral 0.26).",
+  "_nota": "Entradas INVENTADAS como ejemplos de prueba, salvo 'normal_fila_1', que copia la fila UDI=1 del dataset. Resultados obtenidos con el modelo entregado (Gradient Boosting, umbral 0.40).",
   "normal_fila_1": {
     "entrada": {"Type": "M", "air_temperature_k": 298.1, "process_temperature_k": 308.6, "rotational_speed_rpm": 1551, "torque_nm": 42.8, "tool_wear_min": 0},
-    "resultado": {"prediction": 0, "result": "No falla", "failure_probability": 0.0}
+    "resultado": {"prediction": 0, "result": "No falla", "failure_probability": 0.0002}
   },
   "inventado_sobreesfuerzo": {
     "entrada": {"Type": "L", "air_temperature_k": 300.5, "process_temperature_k": 310.2, "rotational_speed_rpm": 1300, "torque_nm": 65.0, "tool_wear_min": 220},
-    "resultado": {"prediction": 1, "result": "Falla", "failure_probability": 0.8428}
+    "resultado": {"prediction": 1, "result": "Falla", "failure_probability": 0.9985}
   },
   "inventado_disipacion_calor": {
     "entrada": {"Type": "L", "air_temperature_k": 303.5, "process_temperature_k": 311.8, "rotational_speed_rpm": 1330, "torque_nm": 55.0, "tool_wear_min": 100},
-    "resultado": {"prediction": 1, "result": "Falla", "failure_probability": 0.6239}
+    "resultado": {"prediction": 1, "result": "Falla", "failure_probability": 0.9958}
   },
   "inventado_desgaste_alto_tipo_H": {
     "entrada": {"Type": "H", "air_temperature_k": 299.0, "process_temperature_k": 309.5, "rotational_speed_rpm": 1450, "torque_nm": 48.0, "tool_wear_min": 240},
-    "resultado": {"prediction": 0, "result": "No falla", "failure_probability": 0.2207}
+    "resultado": {"prediction": 1, "result": "Falla", "failure_probability": 0.9354}
   },
   "inventado_invalido": {
     "entrada": {"Type": "X", "air_temperature_k": 500, "process_temperature_k": 308.6, "rotational_speed_rpm": 1551, "torque_nm": 42.8, "tool_wear_min": 0},
